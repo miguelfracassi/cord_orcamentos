@@ -17,7 +17,10 @@ const api = async (p, o = {}) => {
 };
 let vazio = 0;
 
+let ocupado = false; // o Bluetooth só aceita uma impressão por vez
 async function ciclo() {
+  if (ocupado) return;
+  ocupado = true;
   try {
     const fila = await api('fila');
     if (!Array.isArray(fila) || !fila.length) { if (++vazio % 12 === 1) console.log('Conectado em ' + URL_ + ' - fila vazia, aguardando...'); return; }
@@ -46,6 +49,7 @@ async function ciclo() {
       await api(`fila/${j.id}/ok`, { method: 'POST', body: JSON.stringify({ erro: !!falha, motivo: falha }) });
     }
   } catch (e) { console.log('✗ Erro ao falar com o site:', e.message); }
+  finally { ocupado = false; }
 }
 console.log('Agente rodando em ' + URL_ + '. Ctrl+C para parar.');
 setInterval(ciclo, 2500);
